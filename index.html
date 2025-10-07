@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kitchen Conversation Challenge</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #e55d87 0%, #5fc3e4 100%);
+        }
+        .game-card {
+            background-color: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+        }
+        .answer-slot {
+            transition: all 0.2s ease-in-out;
+            min-height: 48px;
+            min-width: 180px; /* Made the slot wider */
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 8px;
+            background-color: #f9fafb; /* Added a light background */
+            vertical-align: middle; /* Aligns slot with text */
+        }
+        .clickable-answer {
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            user-select: none;
+        }
+        .clickable-answer:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .selected {
+            outline: 4px solid #d946ef; /* fuchsia-500 */
+            transform: scale(1.05);
+        }
+        .correct-match {
+            background-color: #dcfce7 !important;
+            border-color: #22c55e !important;
+            color: #15803d;
+        }
+        .incorrect-match {
+            background-color: #fee2e2 !important;
+            border-color: #ef4444 !important;
+            color: #b91c1c;
+        }
+        .correct-answer-text {
+            color: #15803d;
+            font-weight: 600;
+            font-size: 0.875rem;
+            display: block;
+            margin-top: 2px;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <div id="activity-container" class="w-full max-w-4xl game-card p-6 sm:p-8 rounded-2xl shadow-2xl space-y-6">
+        
+        <div class="text-center">
+            <h1 class="text-3xl sm:text-4xl font-bold text-gray-800">Kitchen Conversation</h1>
+            <p class="text-lg text-fuchsia-600 font-semibold">SPEAKING (20 Points)</p>
+        </div>
+
+        <!-- Instructions -->
+        <div class="p-4 bg-fuchsia-50 rounded-lg shadow-inner text-center">
+            <p class="text-gray-700">Complete the conversation by choosing the correct phrases from the box below. There are 2 extra options.</p>
+        </div>
+        
+        <!-- Answer Pool -->
+        <div id="answer-pool" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 bg-indigo-50 p-4 rounded-lg">
+            <div class="clickable-answer p-3 bg-white rounded-lg shadow text-center font-semibold" id="ans-beautiful">It looks really beautiful.</div>
+            <div class="clickable-answer p-3 bg-white rounded-lg shadow text-center font-semibold" id="ans-amazing">This tastes amazing!</div>
+            <div class="clickable-answer p-3 bg-white rounded-lg shadow text-center font-semibold" id="ans-full">I'm full, but I can't stop eating!</div>
+            <div class="clickable-answer p-3 bg-white rounded-lg shadow text-center font-semibold" id="ans-good">good at cooking!</div>
+            <div class="clickable-answer p-3 bg-white rounded-lg shadow text-center font-semibold" id="ans-cooking">are cooking</div>
+            <div class="clickable-answer p-3 bg-white rounded-lg shadow text-center font-semibold" id="ans-spices">traditional spices</div>
+            <div class="clickable-answer p-3 bg-white rounded-lg shadow text-center font-semibold" id="ans-serve">usually serve it</div>
+        </div>
+
+        <!-- Dialogue -->
+        <div class="p-4 bg-white rounded-lg shadow space-y-3">
+            <p><strong class="text-indigo-500">Emma:</strong> Hi Doruk! Wow, that smells incredible! What are you cooking?</p>
+            <p><strong class="text-pink-500">Doruk:</strong> Hi Emma! I'm making Iskender Kebab for us. I <span class="answer-slot border-2 border-dashed border-gray-400 rounded-md" data-answer="serve"></span> with grilled tomatoes and peppers.</p>
+            <p><strong class="text-indigo-500">Emma:</strong> <span class="answer-slot border-2 border-dashed border-gray-400 rounded-md" data-answer="beautiful"></span>. Can I try some?</p>
+            <p><strong class="text-pink-500">Doruk:</strong> Of course.</p>
+            <p class="text-gray-500 italic">(Emma takes a bite.)</p>
+            <p><strong class="text-indigo-500">Emma:</strong> Oh, my goodness, Doruk! <span class="answer-slot border-2 border-dashed border-gray-400 rounded-md" data-answer="amazing"></span>. This is really fantastic!</p>
+            <p><strong class="text-pink-500">Doruk:</strong> I'm so glad you like it! I think the butter sauce makes a big difference.</p>
+            <p><strong class="text-indigo-500">Emma:</strong> It definitely does. And the meat is so tender. You are <span class="answer-slot border-2 border-dashed border-gray-400 rounded-md" data-answer="good"></span>. This is one of the best meals.</p>
+            <p><strong class="text-pink-500">Doruk:</strong> Thank you, Emma.</p>
+            <p><strong class="text-indigo-500">Emma:</strong> You know what? <span class="answer-slot border-2 border-dashed border-gray-400 rounded-md" data-answer="full"></span>. I want to eat more.</p>
+            <p><strong class="text-pink-500">Doruk:</strong> Glad to hear that! You really seem to enjoy it.</p>
+            <p><strong class="text-indigo-500">Emma:</strong> I do! Thank you for this. What a delicious meal!</p>
+        </div>
+
+        <div class="text-center">
+            <button id="check-answers-btn" class="bg-fuchsia-500 text-white font-bold py-4 px-10 rounded-full hover:bg-fuchsia-600 transition duration-300 focus:outline-none focus:ring-4 focus:ring-fuchsia-300 disabled:bg-gray-400 text-xl shadow-lg transform hover:scale-105">
+                Check My Answers!
+            </button>
+        </div>
+    </div>
+
+    <!-- Score Modal -->
+    <div id="score-modal" class="hidden fixed inset-0 bg-gray-800 bg-opacity-75 flex items-center justify-center p-4">
+        <div class="relative mx-auto p-6 border w-full max-w-md shadow-lg rounded-2xl bg-white transform transition-all scale-95 opacity-0">
+            <div class="mt-3 text-center">
+                <h3 class="text-3xl leading-6 font-bold text-gray-900">Well Done!</h3>
+                <div class="my-6">
+                    <p id="modal-score-text" class="text-7xl font-bold text-fuchsia-500"></p>
+                </div>
+                <div class="items-center px-4 py-3">
+                    <button id="close-modal-btn" class="px-6 py-3 bg-fuchsia-500 text-white text-lg font-medium rounded-full w-full shadow-sm hover:bg-fuchsia-600 focus:outline-none focus:ring-2 focus:ring-fuchsia-400">
+                        Close
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /** MEBİ / STORYLINE HELPER FUNCTIONS */
+        function getStorylinePlayer() { try { if (typeof window.GetPlayer === 'function') return window.GetPlayer(); if (window.parent && typeof window.parent.GetPlayer === 'function') return window.parent.GetPlayer(); } catch (e) {} return null; }
+        function toISODuration(ms) { var seconds = (ms / 1000).toFixed(2); return 'PT' + seconds + 'S'; }
+        function sendToMEBI(score100, totalPoints100, passingScore100, durationISO) { var scaledScore = (totalPoints100 > 0) ? (score100 / totalPoints100) : 0; var passingThreshold = (totalPoints100 > 0) ? (passingScore100 / totalPoints100) : 0; var result = { score: { max: totalPoints100, min: 0, raw: Math.round(score100), scaled: scaledScore }, completion: true, success: scaledScore >= passingThreshold, duration: durationISO, response: [Math.round(score100), totalPoints100, 'Passing Score: ' + passingScore100] }; var lmsWindow = null; try { lmsWindow = window.parent && window.parent.document ? window.parent.document.getElementById('frmApp-0')?.contentWindow : null; } catch (e) {} if (lmsWindow && typeof lmsWindow.onCompleted === 'function') { console.log('📡 Sending data to MEBİ LMS...', result); lmsWindow.onCompleted(result); } else { console.error('❌ Suitable contentWindow or onCompleted not found for LMS!'); console.log('LMS NOT FOUND. Standalone Test Result:', result); } }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            let score = 0;
+            const MEBI_TOTAL_POINTS = 100;
+            const MEBI_PASSING_SCORE = 50;
+            const startTime = Date.now();
+            let reported = false;
+            let selectedAnswer = null;
+
+            const checkButton = document.getElementById('check-answers-btn');
+            const scoreModal = document.getElementById('score-modal');
+            const modalScoreText = document.getElementById('modal-score-text');
+            const closeModalBtn = document.getElementById('close-modal-btn');
+            const answerPool = document.getElementById('answer-pool');
+            const answerSlots = document.querySelectorAll('.answer-slot');
+            const clickableAnswers = document.querySelectorAll('.clickable-answer');
+
+            clickableAnswers.forEach(answer => {
+                answer.addEventListener('click', () => {
+                    if (checkButton.disabled) return;
+                    if (answer.parentElement.classList.contains('answer-slot')) {
+                        answerPool.appendChild(answer);
+                        if (selectedAnswer === answer) {
+                           selectedAnswer.classList.remove('selected');
+                           selectedAnswer = null;
+                        }
+                        return;
+                    }
+                    if (selectedAnswer === answer) {
+                        answer.classList.remove('selected');
+                        selectedAnswer = null;
+                    } else {
+                        if (selectedAnswer) selectedAnswer.classList.remove('selected');
+                        selectedAnswer = answer;
+                        answer.classList.add('selected');
+                    }
+                });
+            });
+
+            answerSlots.forEach(slot => {
+                slot.addEventListener('click', () => {
+                    if (checkButton.disabled) return;
+                    if (slot.children.length === 0 && selectedAnswer) {
+                        slot.appendChild(selectedAnswer);
+                        selectedAnswer.classList.remove('selected');
+                        selectedAnswer = null;
+                    }
+                });
+            });
+
+            checkButton.addEventListener('click', () => {
+                score = 0;
+                const pointsPerQuestion = 20 / answerSlots.length;
+                answerSlots.forEach(slot => {
+                    const placed = slot.firstElementChild;
+                    const answerId = placed ? placed.id.split('-')[1] : null;
+                    if (answerId === slot.dataset.answer) {
+                        score += pointsPerQuestion;
+                        slot.classList.add('correct-match');
+                        if (placed) placed.classList.add('correct-match');
+                    } else {
+                        slot.classList.add('incorrect-match');
+                        if (placed) placed.classList.add('incorrect-match');
+                        const correctEl = document.getElementById(`ans-${slot.dataset.answer}`);
+                        if (correctEl) {
+                           const hint = document.createElement('span');
+                           hint.className = 'correct-answer-text';
+                           hint.textContent = `Correct: "${correctEl.textContent}"`;
+                           slot.parentElement.appendChild(hint);
+                        }
+                    }
+                });
+
+                const finalScore100 = (score / 20) * 100;
+                modalScoreText.textContent = `${Math.round(finalScore100)} / ${MEBI_TOTAL_POINTS}`;
+                scoreModal.classList.remove('hidden');
+                setTimeout(() => scoreModal.firstElementChild.classList.remove('scale-95', 'opacity-0'), 10);
+                
+                checkButton.disabled = true;
+
+                if (Math.round(finalScore100) === MEBI_TOTAL_POINTS) {
+                    const duration = 2 * 1000, end = Date.now() + duration;
+                    (function frame() {
+                        confetti({ particleCount: 3, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#e55d87', '#5fc3e4', '#ffffff'] });
+                        confetti({ particleCount: 3, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#e55d87', '#5fc3e4', '#ffffff'] });
+                        if (Date.now() < end) requestAnimationFrame(frame);
+                    }());
+                }
+
+                if (!reported) {
+                    const durationMs = Date.now() - startTime;
+                    const durationISO = toISODuration(durationMs);
+                    sendToMEBI(Math.round(finalScore100), MEBI_TOTAL_POINTS, MEBI_PASSING_SCORE, durationISO);
+                    reported = true;
+                }
+            });
+
+            closeModalBtn.addEventListener('click', () => {
+                scoreModal.firstElementChild.classList.add('scale-95', 'opacity-0');
+                setTimeout(() => scoreModal.classList.add('hidden'), 200);
+            });
+        });
+    </script>
+</body>
+</html>
+
